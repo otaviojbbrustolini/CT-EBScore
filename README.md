@@ -16,28 +16,30 @@ A análise atual compreende **19.324 genes**, com `total = yes + no + unknown`. 
 
 Dois conceitos devem ser distinguidos: a **proporção de classificações favoráveis entre as conclusivas** (`yes / (yes + no)`) e a **probabilidade biológica de pertencimento à classe CT**. Os dados disponíveis permitem estudar a primeira grandeza sob hipóteses estatísticas, mas não calibrar diretamente a segunda sem referências externas confiáveis.
 
+> **Visualização no GitHub:** as equações usam delimitadores `$...$` (inline) e `$$...$$` (bloco), compatíveis com o renderizador matemático do GitHub. Arquivo em UTF-8.
+
 ## 2. Modelo original: Dirichlet–Multinomial Empirical Bayes
 
-Para cada gene \(g\), definimos \(Y_g\), \(N_g\) e \(U_g\) como contagens `yes`, `no` e `unknown`, respectivamente, e \(T_g=Y_g+N_g+U_g\). O modelo hierárquico é:
+Para cada gene $g$, definimos $Y_g$, $N_g$ e $U_g$ como contagens `yes`, `no` e `unknown`, respectivamente, e $T_g=Y_g+N_g+U_g$. O modelo hierárquico é:
 
 $$
 (Y_g,N_g,U_g)\mid\boldsymbol\theta_g \sim
-\operatorname{Multinomial}(T_g,\boldsymbol\theta_g),
+\mathrm{Multinomial}(T_g,\boldsymbol\theta_g),
 \qquad
 \boldsymbol\theta_g \sim
-\operatorname{Dirichlet}(\alpha_Y,\alpha_N,\alpha_U).
+\mathrm{Dirichlet}(\alpha_Y,\alpha_N,\alpha_U).
 $$
 
 Os hiperparâmetros são estimados por *Empirical Bayes*, maximizando a verossimilhança marginal Dirichlet–Multinomial. Para os 19.324 genes, obtivemos:
 
 | Hiperparâmetro | Estimativa |
 |---|---:|
-| \(\alpha_Y\) | 0,05149505 |
-| \(\alpha_N\) | 1,538935 |
-| \(\alpha_U\) | 18,15600 |
+| $\alpha_Y$ | 0,05149505 |
+| $\alpha_N$ | 1,538935 |
+| $\alpha_U$ | 18,15600 |
 | Soma dos três parâmetros | 19,74643 |
 
-A distribuição posterior de \(\boldsymbol\theta_g\) é Dirichlet com as contagens adicionadas aos hiperparâmetros. Para a fração latente de classificações positivas **entre as conclusivas**,
+A distribuição posterior de $\boldsymbol\theta_g$ é Dirichlet com as contagens adicionadas aos hiperparâmetros. Para a fração latente de classificações positivas **entre as conclusivas**,
 
 $$
 Q_g=\frac{\theta_{Y,g}}{\theta_{Y,g}+\theta_{N,g}},
@@ -47,23 +49,22 @@ obtém-se a marginal posterior:
 
 $$
 Q_g\mid Y_g,N_g \sim
-\operatorname{Beta}(Y_g+\alpha_Y,\;N_g+\alpha_N).
+\mathrm{Beta}(Y_g+\alpha_Y,\;N_g+\alpha_N).
 $$
 
-O escore principal é a média posterior:
+O escore principal (`ct_score_eb`) é a média posterior:
 
 $$
-\boxed{\operatorname{ct\_score\_eb}_g=
-\frac{Y_g+\alpha_Y}{Y_g+N_g+\alpha_Y+\alpha_N}}
+\mathrm{CTScore}_g=\frac{Y_g+\alpha_Y}{Y_g+N_g+\alpha_Y+\alpha_N}
 $$
 
-Também são calculáveis a probabilidade posterior \(P(Q_g>0{,}8\mid Y_g,N_g)\) e intervalos de credibilidade para \(Q_g\). O componente `unknown` participa da estimação conjunta do prior Dirichlet, mas **não entra como `no`** no denominador do escore condicional. O prior condicional do escore tem média \(\mu_0\approx0{,}032378\) e concentração \(\kappa_0=\alpha_Y+\alpha_N\approx1{,}59043\).
+Também são calculáveis a probabilidade posterior $P(Q_g>0.8\mid Y_g,N_g)$ e intervalos de credibilidade para $Q_g$. O componente `unknown` participa da estimação conjunta do prior Dirichlet, mas **não entra como `no`** no denominador do escore condicional. O prior condicional do escore tem média $\mu_0\approx0.032378$ e concentração $\kappa_0=\alpha_Y+\alpha_N\approx1.59043$.
 
 **Interpretação:** o escore quantifica a proporção esperada de evidências favoráveis entre classificações conclusivas, sob esse modelo e esse prior. Não é uma probabilidade de verdade biológica, e a hipótese de classificações independentes pode não ser realista quando artigos ou fontes estão correlacionados.
 
 ## 3. Diagnóstico preditivo: por que comparamos modelos alternativos?
 
-A convergência numérica dos ajustes **não garante** adequação estatística. Realizamos verificações preditivas paramétricas condicionadas às coberturas observadas. A tabela resume médias das estatísticas simuladas; os dados observados foram mantidos fixos. As simulações do Dirichlet–Multinomial usam `total` observado, enquanto os modelos Beta–Binomiais usam \(C_g=Y_g+N_g\) observado: são **alvos condicionais distintos**, e a comparação da tabela é descritiva, não um teste formal de superioridade.
+A convergência numérica dos ajustes **não garante** adequação estatística. Realizamos verificações preditivas paramétricas condicionadas às coberturas observadas. A tabela resume médias das estatísticas simuladas; os dados observados foram mantidos fixos. As simulações do Dirichlet–Multinomial usam `total` observado, enquanto os modelos Beta–Binomiais usam $C_g=Y_g+N_g$ observado: são **alvos condicionais distintos**, e a comparação da tabela é descritiva, não um teste formal de superioridade.
 
 | Estatística | Observado | Dirichlet–Multinomial | Beta–Binomial com regressão | Mistura de 2 Beta–Binomiais |
 |---|---:|---:|---:|---:|
@@ -79,13 +80,13 @@ Nos diagnósticos registrados, as sete estatísticas observadas ficaram fora dos
 
 ### 3.1 Beta–Binomial com regressão
 
-Ajustamos \(Y_g\mid C_g,q_g\sim\operatorname{Binomial}(C_g,q_g)\), com \(q_g\sim\operatorname{Beta}(\mu_g\phi,(1-\mu_g)\phi)\) e \(\operatorname{logit}(\mu_g)=\beta_0+\beta_1x_g\), onde \(x_g\) é `log1p(total)` padronizado.
+Ajustamos $Y_g\mid C_g,q_g\sim\mathrm{Binomial}(C_g,q_g)$, com $q_g\sim\mathrm{Beta}(\mu_g\phi,(1-\mu_g)\phi)$ e $\mathrm{logit}(\mu_g)=\beta_0+\beta_1x_g$, onde $x_g$ é `log1p(total)` padronizado.
 
-Após corrigir um problema inicial de otimização com gradiente analítico e múltiplas inicializações, obtivemos **\(\beta_0=-4{,}069237\), \(\beta_1=0{,}104726\), \(\phi=4{,}238101\)** e convergência numérica satisfatória. A previsão permaneceu inadequada. O sinal positivo da regressão contrasta com a queda descritiva da proporção de `yes` por cobertura, sem que isso, isoladamente, demonstre uma contradição matemática: os estimadores atribuem pesos diferentes aos genes.
+Após corrigir um problema inicial de otimização com gradiente analítico e múltiplas inicializações, obtivemos **$\beta_0=-4.069237$, $\beta_1=0.104726$, $\phi=4.238101$** e convergência numérica satisfatória. A previsão permaneceu inadequada. O sinal positivo da regressão contrasta com a queda descritiva da proporção de `yes` por cobertura, sem que isso, isoladamente, demonstre uma contradição matemática: os estimadores atribuem pesos diferentes aos genes.
 
 ### 3.2 Mistura de duas Beta–Binomiais
 
-Estimamos uma mistura para \(Y_g\mid C_g\), com dois componentes latentes:
+Estimamos uma mistura para $Y_g\mid C_g$, com dois componentes latentes:
 
 | Componente | Peso | Alpha | Beta | Média Beta |
 |---|---:|---:|---:|---:|
@@ -96,17 +97,17 @@ O ajuste convergiu (log-verossimilhança sem constantes comuns: **−47.518,96**
 
 ### 3.3 Modelo *hurdle*: ocorrência e intensidade
 
-Separamos (i) \(P(Y_g>0\mid C_g)\), estimada por regressão logística, de (ii) \(P(Y_g=y\mid Y_g>0,C_g)\), estimada por Beta–Binomial truncada em zero. Os genes com \(C_g=0\) são zeros determinados pela ausência de classificações conclusivas.
+Separamos (i) $P(Y_g>0\mid C_g)$, estimada por regressão logística, de (ii) $P(Y_g=y\mid Y_g>0,C_g)$, estimada por Beta–Binomial truncada em zero. Os genes com $C_g=0$ são zeros determinados pela ausência de classificações conclusivas.
 
 Na ocorrência, o logit estimado foi:
 
 $$
-\operatorname{logit}\{P(Y_g>0\mid C_g)\}=-1{,}85454+0{,}77348x_g,
+\mathrm{logit}\{P(Y_g>0\mid C_g)\}=-1.85454+0.77348x_g,
 $$
 
-com \(x_g\) igual a `log1p(C)` padronizado entre genes com \(C>0\). A ocorrência prevista por faixas de \(C\) mostrou concordância razoável com os valores observados. O total de zeros foi reproduzido exatamente no **conjunto de ajuste**, como esperado de uma regressão logística com intercepto; isso, por si só, **não constitui validação preditiva**.
+com $x_g$ igual a `log1p(C)` padronizado entre genes com $C>0$. A ocorrência prevista por faixas de $C$ mostrou concordância razoável com os valores observados. O total de zeros foi reproduzido exatamente no **conjunto de ajuste**, como esperado de uma regressão logística com intercepto; isso, por si só, **não constitui validação preditiva**.
 
-Na intensidade positiva, o parâmetro \(\alpha\) da Beta–Binomial truncada atingiu o limite inferior investigado (\(10^{-7}\)). O perfil de verossimilhança indicou aproximação à distribuição-limite \(\alpha\to0^+\), com instabilidade numérica nas escalas extremamente pequenas. Utilizamos então essa forma-limite e modelamos \(\log b_g=\delta_0+\delta_1x_g\). O ajuste produziu **\(\delta_0=1{,}223875\), \(\delta_1=0{,}801936\)**, com log-verossimilhança da intensidade de **−5.375,692**, contra **−5.533,481** na intensidade constante.
+Na intensidade positiva, o parâmetro $\alpha$ da Beta–Binomial truncada atingiu o limite inferior investigado ($10^{-7}$). O perfil de verossimilhança indicou aproximação à distribuição-limite $\alpha\to0^+$, com instabilidade numérica nas escalas extremamente pequenas. Utilizamos então essa forma-limite e modelamos $\log b_g=\delta_0+\delta_1x_g$. O ajuste produziu **$\delta_0=1.223875$, $\delta_1=0.801936$**, com log-verossimilhança da intensidade de **−5.375,692**, contra **−5.533,481** na intensidade constante.
 
 Apesar da melhoria, o desajuste permanece:
 
@@ -116,40 +117,40 @@ Apesar da melhoria, o desajuste permanece:
 | 1–4 | 2.528 | 1.983 |
 | ≥5 | 368 | 913 |
 
-Na faixa \(101\le C\le500\), por exemplo, houve **79** genes com `yes ≥ 5` contra **aproximadamente 291** esperados. O modelo representa razoavelmente a **ocorrência** de algum `yes`, mas continua exagerando a **intensidade** das contagens positivas. Portanto, **não substituímos o score original por um escore baseado no hurdle**.
+Na faixa $101\le C\le500$, por exemplo, houve **79** genes com `yes ≥ 5` contra **aproximadamente 291** esperados. O modelo representa razoavelmente a **ocorrência** de algum `yes`, mas continua exagerando a **intensidade** das contagens positivas. Portanto, **não substituímos o score original por um escore baseado no hurdle**.
 
 > **Nota metodológica:** os logaritmos de verossimilhança dos modelos aqui apresentados não devem ser comparados indiscriminadamente: modelos completos e condicionais usam espaços amostrais e conjuntos de observações distintos, e algumas implementações omitiram constantes da log-verossimilhança. Melhorias dentro de uma mesma família e mesma amostra podem ser informativas; a comparação definitiva exige critérios e alvos preditivos harmonizados.
 
 ## 4. Sensibilidade do ranking Dirichlet–Multinomial
 
-Voltamos ao objetivo principal: **o ranking é estável quando modificamos o prior?** Reescrevemos os hiperparâmetros conclusivos como \(\alpha_Y=\mu\kappa\) e \(\alpha_N=(1-\mu)\kappa\). Em dez cenários (original + nove perturbações), mantivemos um parâmetro fixo e variamos o outro:
+Voltamos ao objetivo principal: **o ranking é estável quando modificamos o prior?** Reescrevemos os hiperparâmetros conclusivos como $\alpha_Y=\mu\kappa$ e $\alpha_N=(1-\mu)\kappa$. Em dez cenários (original + nove perturbações), mantivemos um parâmetro fixo e variamos o outro:
 
-- **Concentração:** \(\kappa/10\), \(\kappa/2\), \(2\kappa\), \(5\kappa\) e \(10\kappa\), com \(\mu\) original.
-- **Média:** \(\mu=0{,}01, 0{,}02, 0{,}05, 0{,}10\), com \(\kappa\) original.
+- **Concentração:** $\kappa/10$, $\kappa/2$, $2\kappa$, $5\kappa$ e $10\kappa$, com $\mu$ original.
+- **Média:** $\mu=0.01, 0.02, 0.05, 0.10$, com $\kappa$ original.
 
-Os cálculos reproduziram o escore previamente exportado com diferença máxima de **4,72 × 10⁻⁸**. Foram ranqueados os **18.138 genes com \(C>0\)**, resolvendo empates de maneira determinística por identificador do gene.
+Os cálculos reproduziram o escore previamente exportado com diferença máxima de **4,72 × 10⁻⁸**. Foram ranqueados os **18.138 genes com $C>0$**, resolvendo empates de maneira determinística por identificador do gene.
 
 ### 4.1 Concordância global e retenção dos melhores genes
 
 | Cenário | Spearman vs. original | Top 25 retido | Top 100 retido | Top 200 retido |
 |---|---:|---:|---:|---:|
-| \(0{,}1\kappa\) | 0,9602 | 14/25 (56%) | 55/100 (55%) | 191/200 (95,5%) |
-| \(0{,}5\kappa\) | 0,9950 | 23/25 (92%) | 96/100 (96%) | 199/200 (99,5%) |
-| \(2\kappa\) | 0,9947 | 23/25 (92%) | 83/100 (83%) | 157/200 (78,5%) |
-| \(5\kappa\) | 0,9737 | 20/25 (80%) | 82/100 (82%) | 155/200 (77,5%) |
-| \(10\kappa\) | 0,9522 | 18/25 (72%) | 75/100 (75%) | 131/200 (65,5%) |
-| \(\mu=0{,}01\) | 0,9815 | 25/25 (100%) | 99/100 (99%) | 197/200 (98,5%) |
-| \(\mu=0{,}02\) | 0,9962 | 25/25 (100%) | 99/100 (99%) | 197/200 (98,5%) |
-| \(\mu=0{,}05\) | 0,9965 | 25/25 (100%) | 99/100 (99%) | 200/200 (100%) |
-| \(\mu=0{,}10\) | 0,9769 | 25/25 (100%) | 98/100 (98%) | 199/200 (99,5%) |
+| $0.1\kappa$ | 0,9602 | 14/25 (56%) | 55/100 (55%) | 191/200 (95,5%) |
+| $0.5\kappa$ | 0,9950 | 23/25 (92%) | 96/100 (96%) | 199/200 (99,5%) |
+| $2\kappa$ | 0,9947 | 23/25 (92%) | 83/100 (83%) | 157/200 (78,5%) |
+| $5\kappa$ | 0,9737 | 20/25 (80%) | 82/100 (82%) | 155/200 (77,5%) |
+| $10\kappa$ | 0,9522 | 18/25 (72%) | 75/100 (75%) | 131/200 (65,5%) |
+| $\mu=0.01$ | 0,9815 | 25/25 (100%) | 99/100 (99%) | 197/200 (98,5%) |
+| $\mu=0.02$ | 0,9962 | 25/25 (100%) | 99/100 (99%) | 197/200 (98,5%) |
+| $\mu=0.05$ | 0,9965 | 25/25 (100%) | 99/100 (99%) | 200/200 (100%) |
+| $\mu=0.10$ | 0,9769 | 25/25 (100%) | 98/100 (98%) | 199/200 (99,5%) |
 
-**Resultado central:** a correlação global de rankings permaneceu elevada (Spearman **0,952–0,997**), mas a composição dos Top K mostrou sensibilidade substancial à **concentração** do prior. Sob \(0{,}1\kappa\), apenas **55 dos 100** genes do Top 100 original permaneceram; sob \(10\kappa\), permaneceram **75**. Já a variação da **média** do prior, mantendo \(\kappa\) fixo, preservou **98–99** genes no Top 100 e todos os 25 primeiros. Assim, **correlação global elevada não assegura estabilidade da lista prioritária**.
+**Resultado central:** a correlação global de rankings permaneceu elevada (Spearman **0,952–0,997**), mas a composição dos Top K mostrou sensibilidade substancial à **concentração** do prior. Sob $0.1\kappa$, apenas **55 dos 100** genes do Top 100 original permaneceram; sob $10\kappa$, permaneceram **75**. Já a variação da **média** do prior, mantendo $\kappa$ fixo, preservou **98–99** genes no Top 100 e todos os 25 primeiros. Assim, **correlação global elevada não assegura estabilidade da lista prioritária**.
 
 ### 4.2 Dependência da cobertura conclusiva
 
-Aplicamos filtros mínimos de \(C=Y+N\), sem modificar a fórmula do score, e recalculamos o Top 100 elegível:
+Aplicamos filtros mínimos de $C=Y+N$, sem modificar a fórmula do score, e recalculamos o Top 100 elegível:
 
-| Mínimo de \(C\) | Genes elegíveis | Mediana de \(C\) no Top 100 |
+| Mínimo de $C$ | Genes elegíveis | Mediana de $C$ no Top 100 |
 |---|---:|---:|
 | 1 | 18.138 | 15,0 |
 | 5 | 14.745 | 19,0 |
@@ -162,7 +163,7 @@ O Top 100 sem exigência adicional apresenta **mediana de apenas 15 classificaç
 
 ### 4.3 Média posterior vs. probabilidade de ultrapassar 80%
 
-Comparamos o ranking por `ct_score_eb` com o ranking por \(P(Q_g>0{,}8\mid Y_g,N_g)\), sob o mesmo prior Dirichlet–Multinomial:
+Comparamos o ranking por `ct_score_eb` com o ranking por $P(Q_g>0.8\mid Y_g,N_g)$, sob o mesmo prior Dirichlet–Multinomial:
 
 - **Correlação de Spearman entre os rankings:** **0,7867731**.
 - **Interseção dos respectivos Top 100:** **83 genes**.
@@ -171,7 +172,7 @@ A diferença é relevante: a média posterior prioriza a estimativa central da p
 
 ### 4.4 Exemplos para inspeção crítica
 
-| Gene | `yes` | `no` | \(C\) | `ct_score_eb` | Posição original | Faixa de posições nos cenários |
+| Gene | `yes` | `no` | $C$ | `ct_score_eb` | Posição original | Faixa de posições nos cenários |
 |---|---:|---:|---:|---:|---:|---:|
 | CTAG1A | 1.062 | 29 | 1.091 | 0,9720 | 1 | 1–7 |
 | BAGE | 112 | 3 | 115 | 0,9611 | 2 | 2–8 |
