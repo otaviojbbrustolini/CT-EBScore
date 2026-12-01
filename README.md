@@ -188,7 +188,7 @@ A tabela ilustra que contagens elevadas e consistentes podem coexistir com posi�
 ## 5. Conclusões provisórias e limitações
 
 1. O **Dirichlet–Multinomial Empirical Bayes** fornece um score transparente, reprodutível e matematicamente interpretável para a proporção positiva entre classificações conclusivas.
-2. Seu **ajuste preditivo global é inadequado**: a distribuição de contagens positivas é mais heterogênea do que a representada pelo modelo; regressão Beta–Binomial, mistura de dois componentes e hurdle melhoraram aspectos específicos, mas **não resolveram o desajuste**.
+2. Seu **ajuste preditivo global pode ser melhorado**: a distribuição de contagens positivas é mais heterogênea do que a representada pelo modelo; regressão Beta–Binomial, mistura de dois componentes e hurdle melhoraram aspectos específicos, mas **não resolveram o desajuste**.
 3. A regressão de ocorrência do *hurdle* acompanha razoavelmente a chance de observar algum `yes` conforme a cobertura aumenta, mas a intensidade positiva continua muito superestimada. **Bom ajuste dos zeros no conjunto de treino não prova calibração fora da amostra.**
 4. O ranking original é **globalmente correlacionado sob perturbações do prior**, porém sua **lista de genes prioritários é sensível à concentração do prior** e à cobertura mínima exigida.
 5. A ordenação por média posterior e a ordenação por probabilidade posterior acima de 80% **não são intercambiáveis**.
