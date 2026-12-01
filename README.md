@@ -197,18 +197,6 @@ A tabela ilustra que contagens elevadas e consistentes podem coexistir com posi�
 
 **Decisão atual:** conservar `ct_score_eb` como **referência exploratória**, sem promover os modelos alternativos a novo score de produção nesta etapa.
 
-## 6. Próximos passos e convite à colaboração
-
-Estamos especialmente interessados em contribuições de estatísticos, bioinformatas e especialistas em antígenos Cancer-Testis sobre:
-
-- **Priors e robustez:** escolha de hiperparâmetros, alternativas hierárquicas e critérios de priorização menos sensíveis à concentração e à baixa cobertura.
-- **Adequação preditiva:** diagnósticos condicionais comparáveis, modelos de intensidade flexíveis, mistura/zero inflation/*hurdle*, verificação de identificabilidade e avaliação fora da amostra.
-- **Dependência e qualidade das evidências:** duplicações, artigos correlacionados, desempenho da classificação `yes/no/unknown` e viés de seleção bibliográfica.
-- **Validação biológica:** conjuntos positivos/negativos independentes, genes controversos, análise de desempenho de rankings e validação de limiares.
-- **Interpretação:** distinguir **proporção de evidência positiva**, **incerteza posterior** e **probabilidade de pertencer biologicamente à classe CT**.
-
-Sugestões de modelos, diagnósticos, críticas de premissas e propostas de conjuntos de validação são bem-vindas por meio de **GitHub Issues** ou **Pull Requests**. Ao propor uma alteração, recomendamos explicitar qual quantidade científica se deseja estimar, as hipóteses assumidas e os critérios de comparação com o modelo de referência.
-
 ---
 
 *Relatório de andamento metodológico — 01/12/2026. Os números documentam os experimentos realizados até esta data; novas análises poderão modificar as conclusões provisórias.*
